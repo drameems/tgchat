@@ -1,0 +1,18 @@
+{
+  "name": "tgchat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker 最小验证：Cron 每分钟向 Telegram 发一条北京时间测试消息",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:scheduled": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "test": "node --test",
+    "secret": "wrangler secret put TG_TOKEN"
+  },
+  "devDependencies": {
+    "wrangler": "^4.42.0"
+  }
+}

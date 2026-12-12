@@ -1,0 +1,14 @@
+# Cloudflare Worker：tgchat
+# 最小验证：Cron Trigger 每 1 分钟触发一次，向 Telegram 发送北京时间测试消息
+name = "tgchat"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# 本地调试读取 .dev.vars；线上通过 `wrangler secret put TG_TOKEN` 写入。
+# 注意：TG_TOKEN 绝不写在这里，也不写进代码。
+
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = true
