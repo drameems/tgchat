@@ -5,7 +5,7 @@
 ```
 tgchat/
   wrangler.toml      # Worker 配置 + Cron Trigger: ["* * * * *"]
-  src/index.js       # fetch(/ping) 与 scheduled 处理
+  src/index.js       # fetch(/ping、/send、POST /) 与 scheduled 处理
   test/              # node --test 单测（不联网）
   .dev.vars.example  # 本地调试变量样例；真实值放 .dev.vars（已 gitignore）
 ```
@@ -48,6 +48,15 @@ npx wrangler deploy
 curl https://tgchat.<你的子域>.workers.dev/ping
 # → ok
 
+# 手动发一条测试消息（把 Telegram 返回的完整 JSON 原样打印出来；ok=true → 200，否则 502）
+curl https://tgchat.<你的子域>.workers.dev/send
+# → {"ok":true,"result":{"message_id":...,"chat":{"id":8849027314,...},...}}
+```
+
+`GET /send` 会向 `8849027314` 发送「手动测试：现在是 <北京时间>」，响应体就是 Telegram 原始 JSON（不含 Token），并在日志里打一行 `[tgchat] send result: ok` 或 `[tgchat] send result: <错误描述>`，可在 Dashboard → Workers & Pages → tgchat → Logs / Observability 里查。
+
+`POST /`（任意路径为根路径的 POST）直接返回 `200 ok` 且不处理内容，避免 Telegram webhook 重试导致日志刷屏；`GET /` 仍是 404。
+
 # 看定时触发日志（最多等 1 分钟，或手动触发一次）
 npx wrangler tail
 ```
@@ -76,7 +85,7 @@ curl http://localhost:8787/ping   # → ok
 npm test
 ```
 
-8 个用例：`/ping`、404、北京时间格式化、文案、sendMessage 请求地址与消息体、缺 Token、失败时错误信息不含 Token、scheduled 使用 `event.scheduledTime` 且 chat_id 正确。测试使用 mock fetch，不会真的发消息。
+15 个用例：`/ping`、404、北京时间格式化与文案、sendMessage 请求地址与消息体、缺 Token、失败时错误信息不含 Token、scheduled 使用 `event.scheduledTime`，以及 `GET /send`（成功 200 / 失败 502 / 缺 Token / 网络异常 / 非 JSON，日志一行且不含 Token）、`POST /` 返回 200、`scrubToken` 脱敏。测试使用 mock fetch，不会真的发消息。
 
 ## 注意
 
